@@ -54,9 +54,18 @@ h1{text-shadow:0 0 18px rgba(45,212,191,.45)}
 <circle cx="96" cy="256" r="34" fill="#e6f6ff"/><circle cx="416" cy="256" r="34" fill="#e6f6ff"/></svg> Linkam</h1>
 <p>Find people your people trust.</p>
 <p class="mute">Test version. The people here are invented examples, and what you add stays on this phone.</p>
-<p><a class="signup" href="https://docs.google.com/forms/d/e/1FAIpQLSds30vWl313E0xxE2jcUlyjFgUDSovZAFTSZizsAfAATAZzAw/viewform" target="_blank" rel="noopener">📝 Sign up to join Linkam</a></p>
+<div id="join">
+<p class="mute">This version is local only. Sign up to be notified when shared networks go live.</p>
+<p><a class="signup" href="https://docs.google.com/forms/d/e/1FAIpQLSds30vWl313E0xxE2jcUlyjFgUDSovZAFTSZizsAfAATAZzAw/viewform" target="_blank" rel="noopener">📝 Tell me when shared networks go live</a></p>
+<p><button type="button" id="signed" hidden>✅ I have submitted the form</button></p>
+</div>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="updates">🏠 Home</button><button role="tab" data-tab="people">👥 People</button><button role="tab" data-tab="moments">📸 Moments</button><button role="tab" data-tab="chats">💬 Chats</button><button role="tab" data-tab="account">👤 Me</button></nav>
 <section id="people">
+<div class="person" id="tip" hidden><h2>How trust works</h2>
+<div class="chain"><span class="node">You</span>→ 0.9 →<span class="node">Ada</span>→ 0.8 →<span class="node">Chidi</span></div>
+<p>0.9 × 0.8 = 0.72, so Chidi scores 72 out of 100.</p>
+<p class="mute">Higher score = stronger path through people you trust. Paths go up to 3 steps, and each step lowers the score.</p>
+<button type="button" id="tipok">Got it</button></div>
 <p><label for="me">My profession</label></p>
 <div class="row"><select id="me"></select></div>
 <p class="mute">Looking for someone else? Tap an occupation.</p>
@@ -66,8 +75,11 @@ h1{text-shadow:0 0 18px rgba(45,212,191,.45)}
 <form id="newjob"><p><label for="nj">Can't find your occupation?</label></p><div class="row"><input id="nj" required maxlength="30" placeholder="Type it here"><button>Add occupation</button></div><p id="njmsg" class="mute" role="status"></p></form>
 <p id="where" class="mute" role="status">Choose your profession to see your network near you.</p>
 <div class="row"><select id="area" aria-label="Your area" hidden></select></div>
+<div class="row"><select id="sort" aria-label="Sort people"><option value="best">Best match</option><option value="trust">Most trusted</option><option value="near">Nearest</option><option value="new">Recently added</option></select></div>
+<p id="reach" class="mute"></p>
+<div id="invite" role="status"></div>
 <div id="list" aria-live="polite"></div>
-<details><summary>➕ Add a person</summary>
+<details id="addbox"><summary>➕ Add a person</summary>
 <form id="add">
 <input id="n" placeholder="Name" required maxlength="30" aria-label="Name">
 <select id="j" aria-label="Occupation"></select>
@@ -212,7 +224,12 @@ function draw(){
   const rank=p=>{const d=dist(p);return .6*(c[p[0]]?.score||0)+(d===null?0:.4*Math.max(0,1-d/20))+(!c[p[0]]&&mutual(p[0])?.24:0)};
   const mine=$("me").value;
   // Your own profession shows only people within 10 km once your area is known
-  const found=data.people.filter(p=>q?p.join(" ").toLowerCase().includes(q):(!job||p[1]===job)&&(job!==mine||!here||dist(p)<=10)).sort((x,y)=>rank(y)-rank(x));
+  const found=data.people.filter(p=>q?p.join(" ").toLowerCase().includes(q):(!job||p[1]===job)&&(job!==mine||!here||dist(p)<=10));
+  const by=$("sort").value,trust=p=>c[p[0]]?.score||0,near=p=>dist(p)??1e9;
+  found.sort((x,y)=>by==="trust"?trust(y)-trust(x):by==="near"?near(x)-near(y)||rank(y)-rank(x):by==="new"?data.people.indexOf(y)-data.people.indexOf(x):rank(y)-rank(x));
+  const reached=found.filter(p=>c[p[0]]).length;
+  $("reach").textContent=found.length?"You can reach "+reached+" of "+found.length+(job&&!q?" ("+job+")":" people")+" through a trust path.":"";
+  const why=found.filter(p=>c[p[0]]).sort((x,y)=>rank(y)-rank(x)).slice(0,2);
   $("list").replaceChildren(...found.map(p=>{
     const [name,j,a]=p,d=dist(p),away=d===null?"":d<1.5?" · within about 1 km":" · about "+Math.round(d)+" km away";
     const card=el("div","person"),link=c[name];
@@ -222,29 +239,44 @@ function draw(){
       const chain=el("div","chain");
       link.path.forEach((n,i)=>{if(i)chain.append("→");chain.append(el("span","node",n))});
       const bar=el("div","bar"),fill=el("i");fill.style.width=pct+"%";bar.append(fill);
-      card.append(chain,bar,el("div","mute","Trust score "+pct+" out of 100"));
+      const parts=["Trust: "+pct+"%"];
+      if(d!==null)parts.push("Distance: about "+(d<1?"1":Math.round(d))+" km","Combined score: "+Math.round(rank(p)*100));
+      card.append(chain,bar,el("div","mute",parts.join(" · ")));
+      if(why.includes(p)){
+        const steps=link.path.slice(1).map((n,i)=>data.vouch.filter(v=>v[0]===link.path[i]&&v[1]===n).reduce((m,v)=>Math.max(m,v[2]),0));
+        const box=el("div");box.append(el("strong","","Why this person?"),el("p","mute",
+          (steps.length===1?"You vouch for "+name+" yourself.":link.path[1]+", who you trust, leads to "+name+".")+
+          " "+(steps.length>1?steps.join(" × ")+" = "+link.score.toFixed(2):"Direct trust "+steps[0])+
+          (d===null?"":". Combined score is 60% trust and 40% closeness.")));
+        card.append(box)}
     }else if(mutual(name)){
       const chain=el("div","chain");
       ["You",mutual(name),name].forEach((n,i)=>{if(i)chain.append("→");chain.append(el("span","node",n))});
       card.append(chain,el("div","mute","Connected through your contacts. Not vouched for yet."));
     }else card.append(el("div","mute",j===$("me").value?"Same profession as you. Not vouched for yet.":"New: nobody in your circle has vouched yet"));
-    const row=el("div","row"),hear=el("button","","🔊 Hear");
-    hear.onclick=()=>say(name+", "+j+" in "+a+away.replace(" · ",", ")+". "+(link?"Trust score "+pct+". Path: "+link.path.join(", then "):(mutual(name)?"You are connected through "+mutual(name)+".":"No one has vouched yet.")));
-    row.append(hear);
+    const row=el("div","row"),more=el("div","row"),hear=btn("🔊 Hear",()=>say(name+", "+j+" in "+a+away.replace(" · ",", ")+". "+(link?"Trust score "+pct+". Path: "+link.path.join(", then "):(mutual(name)?"You are connected through "+mutual(name)+".":"No one has vouched yet."))));
     const mine=data.vouch.some(v=>v[0]==="You"&&v[1]===name);
-    const v=el("button",mine?"":"main",mine?"Remove my vouch":"👍🏾 I vouch");
-    v.onclick=()=>{data.vouch=mine?data.vouch.filter(x=>!(x[0]==="You"&&x[1]===name)):[...data.vouch,["You",name,.9]];save();draw()};
-    row.append(v);
+    const v=btn(mine?"Remove my vouch":"👍🏾 Vouch",()=>{data.vouch=mine?data.vouch.filter(x=>!(x[0]==="You"&&x[1]===name)):[...data.vouch,["You",name,.9]];save();draw();if(!mine)invite(p)},mine?"":"main");
+    row.append(v,btn("↗️ Refer",()=>referPerson(card,p),"main"),btn("📅 Book",()=>bookForm(card,name),"main"));
     const friend=mutual(name);
-    if(friend){const b=el("button","","🤝 Ask "+friend+" to introduce me");b.onclick=()=>ask(friend,name,b);row.append(b)}
-    if(!social.blocked.includes(name)){const t=el("button","main",social.threads[name]?"💬 Open chat":"✉️ Contact");t.onclick=()=>openChat(name);row.append(t)}
-    row.append(btn("↗️ Refer",()=>referPerson(card,p)),btn("⭐ Review",()=>reviewForm(card,name)),btn("📅 Book",()=>bookForm(card,name)));
+    if(friend){const b=btn("🤝 Ask "+friend+" to introduce me",()=>ask(friend,name,b));more.append(b)}
+    if(!social.blocked.includes(name))more.append(btn(social.threads[name]?"💬 Open chat":"✉️ Contact",()=>openChat(name)));
+    more.append(btn("⭐ Review",()=>reviewForm(card,name)),hear);
     // Invitations only between contacts or people who accepted your request
-    if(!social.blocked.includes(name)&&(CONTACTS.You.includes(name)||social.threads[name]?.ok))row.append(btn("🍽️ Invite",()=>inviteForm(card,name)));
+    if(!social.blocked.includes(name)&&(CONTACTS.You.includes(name)||social.threads[name]?.ok))more.append(btn("🍽️ Invite",()=>inviteForm(card,name)));
     const rv=social.reviews&&Object.hasOwn(social.reviews,name)?social.reviews[name]:null;
     if(rv)card.append(el("div","","⭐".repeat(rv.stars)+" Your review: "+rv.text));
-    card.append(row);return card}));
-  if(!found.length)$("list").append(el("p","","No one yet. Try another search or occupation, or add a person."));
+    card.append(row,more);return card}));
+  if(!found.length){$("list").append(el("p","","No one yet."));
+    $("list").append(btn(job?"➕ Add someone you already know who does this":"➕ Add someone you already know",()=>{if(job)$("j").value=job;$("addbox").open=true;$("n").focus()},"main"))}
+}
+// After adding or vouching, offer to invite that person
+function invite([name,j,a]){
+  const box=el("div","person"),text="Hi "+name+", I'm trying Linkam, an app for finding reliable people through people you trust. I listed you as "+j+" in "+a+". It's a test version: "+location.href.split(/[?#]/)[0];
+  const b=btn("Share invite",async()=>{try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);b.textContent="Message copied"}}
+    catch(e){if(e.name!=="AbortError")b.textContent="Couldn't share"}},"main");
+  box.append(el("h2","","Invite "+name+" to Linkam"),el("p","mute",text),b,btn("Not now",()=>$("invite").replaceChildren()));
+  $("invite").replaceChildren(box);box.scrollIntoView({block:"nearest"});
 }
 // Occupations people added themselves
 for(const j of data.jobs||[])JOBS[j]="👤";
@@ -271,12 +303,17 @@ $("area").onchange=()=>{here=AREAS[$("area").value]||null;$("where").textContent
 $("add").onsubmit=e=>{e.preventDefault();
   const n=$("n").value.trim(),a=$("a").value;if(!n||!a)return;
   if(n==="You"||data.people.some(p=>p[0].toLowerCase()===n.toLowerCase())){$("n").value="";$("n").placeholder="That name is taken";return}
-  data.people.push([n,$("j").value,a]);save();e.target.reset();$("a").value="Yaba";job="";draw()};
+  const p=[n,$("j").value,a];data.people.push(p);save();e.target.reset();$("a").value="Yaba";job="";draw();invite(p)};
+$("sort").onchange=draw;
 // ---- Contact, chat and Moments (prototype: nothing leaves this phone) ----
 let social={threads:{},blocked:[],flags:{},reposts:[]};
 try{const s=JSON.parse(localStorage.getItem("linkam-social"));if(s&&s.threads)social=s}catch(e){}
 const keep=()=>{try{localStorage.setItem("linkam-social",JSON.stringify(social))}catch(e){}};
 let open="";
+$("join").hidden=!!social.signedUp;
+document.querySelector(".signup").addEventListener("click",()=>{$("signed").hidden=false});
+$("signed").onclick=()=>{social.signedUp=true;keep();$("join").hidden=true};
+$("tip").hidden=!!social.tipSeen;$("tipok").onclick=()=>{social.tipSeen=true;keep();$("tip").hidden=true};
 const btn=(text,fn,cls)=>{const b=el("button",cls||"",text);b.type="button";b.onclick=fn;return b};
 function tab(id){for(const t of ["updates","people","moments","chats","account"])$(t).hidden=t!==id;
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id));
@@ -387,7 +424,17 @@ function postCard({p,re}){
     if(p.by!=="You")act("🔗 Link",social.threads[p.by],()=>openChat(p.by));
     if(p.by==="You")act("🗑️ Delete",false,()=>{posts=posts.filter(x=>x.id!==p.id);social.reposts=social.reposts.filter(x=>x!==p.id);delete social.flags[p.id];keep();
       try{db.transaction("posts","readwrite").objectStore("posts").delete(p.id)}catch(e){}refresh()});
+    const sh=btn("📤 Share",()=>sharePost(p,sh),"act");acts.append(sh);
     card.append(acts);return card;
+}
+// Opens the phone's share menu (WhatsApp and other apps); WhatsApp link where there is none
+async function sharePost(p,button){
+  const link=location.href.split(/[?#]/)[0],text=(p.text?p.text+"\n\n":"")+"Shared from Linkam: "+link;
+  if(!navigator.share){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");return}
+  const data={text};
+  if(p.media){const f=new File([p.media],p.media.type.startsWith("video/")?"linkam."+(p.media.type.includes("webm")?"webm":"mp4"):"linkam."+(p.media.type.split("/")[1]||"jpg"),{type:p.media.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))data.files=[f]}
+  try{await navigator.share(data)}catch(e){if(e.name!=="AbortError")button.textContent="Couldn't share"}
 }
 function refresh(){drawFeed();drawUpdates()}
 function drawFeed(){
@@ -404,13 +451,25 @@ $("post").onsubmit=async e=>{e.preventDefault();
   const text=$("cap").value.trim(),media=$("file").files[0]||$("cam").files[0]||$("vid").files[0]||null,say=m=>$("postmsg").textContent=m;
   if(!text&&!media)return say("Write something or choose a photo or video.");
   if(media&&!/^(image|video)\//.test(media.type))return say("Choose a photo or video.");
-  if(media&&media.size>30e6)return say("That file is over 30 MB. Choose a smaller one.");
+  const isVideo=!!media&&media.type.startsWith("video/"),form=e.target,button=form.querySelector("button.main");
+  if(media&&!isVideo&&media.size>30e6)return say("That photo is over 30 MB. Choose a smaller one.");
+  if(isVideo&&media.size>2e9)return say("That video is over 2 GB. Record it at a lower quality, such as 720p.");
+  if(button.disabled)return;
+  button.disabled=true;say("Posting…");
+  try{
+  if(isVideo&&await videoSeconds(media)>601)return say("That video is longer than 10 minutes. Trim it and try again.");
   let file=null;
-  if(media){try{file=new Blob([await media.arrayBuffer()],{type:media.type})}catch(err){return say("Your phone couldn't open that file. Save it to your phone first, then choose it again.")}}
-  const p={id:"p"+Date.now(),by:"You",text,media:social.lowData?await shrink(file):file};posts.push(p);e.target.reset();
+  if(media){try{if(isVideo){await media.slice(0,1024).arrayBuffer();file=media}else file=new Blob([await media.arrayBuffer()],{type:media.type})}catch(err){return say("Your phone couldn't open that file. Save it to your phone first, then choose it again.")}}
+  const p={id:"p"+Date.now(),by:"You",text,media:social.lowData?await shrink(file):file};posts.push(p);form.reset();
   const temp=()=>say("Posted, but it may disappear when you close the app.");
-  try{const tx=db.transaction("posts","readwrite");tx.objectStore("posts").put(p);tx.oncomplete=()=>say("Posted. It stays on this phone.");tx.onerror=tx.onabort=temp}catch(err){temp()}
-  drawFeed()};
+  try{const tx=db.transaction("posts","readwrite");tx.objectStore("posts").put(p);tx.oncomplete=()=>{say("Posted. It stays on this phone.");tab("updates");$("updatelist").scrollIntoView()};tx.onerror=tx.onabort=temp}catch(err){temp()}
+  drawFeed()
+  }finally{button.disabled=false}};
+// Length of a video in seconds; 0 if the phone can't tell
+function videoSeconds(file){return new Promise(done=>{
+  const v=document.createElement("video"),u=URL.createObjectURL(file);
+  const end=n=>{clearTimeout(t);URL.revokeObjectURL(u);done(Number.isFinite(n)?n:0)},t=setTimeout(()=>end(0),8000);
+  v.preload="metadata";v.onloadedmetadata=()=>end(v.duration);v.onerror=()=>end(0);v.src=u})}
 
 // Reviews, profile and settings
 function reviewForm(card,name){
