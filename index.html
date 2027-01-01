@@ -79,7 +79,9 @@ h1{text-shadow:0 0 18px rgba(45,212,191,.45)}
 <section id="moments" hidden>
 <form id="post">
 <textarea id="cap" rows="2" maxlength="280" placeholder="Share a moment…" aria-label="Caption"></textarea>
-<input id="file" type="file" accept="image/*,video/*" aria-label="Photo or video">
+<label>🖼️ Choose from phone <input id="file" type="file" accept="image/*,video/*" aria-label="Photo or video"></label>
+<label>📷 Take a photo <input id="cam" type="file" accept="image/*" capture="environment"></label>
+<label>🎥 Record a video <input id="vid" type="file" accept="video/*" capture="environment"></label>
 <button class="main">Post</button>
 <p id="postmsg" class="mute" role="status">Test version: your posts stay on this phone.</p>
 </form>
@@ -397,12 +399,15 @@ function drawFeed(){
   if(!items.length)$("feed").append(el("p","","Nothing saved yet."));
 }
 $("savedonly").onclick=()=>{savedOnly=!savedOnly;$("savedonly").setAttribute("aria-pressed",savedOnly);drawFeed()};
+for(const id of ["file","cam","vid"])$(id).onchange=()=>{for(const o of ["file","cam","vid"])if(o!==id)$(o).value=""};
 $("post").onsubmit=async e=>{e.preventDefault();
-  const text=$("cap").value.trim(),media=$("file").files[0]||null,say=m=>$("postmsg").textContent=m;
+  const text=$("cap").value.trim(),media=$("file").files[0]||$("cam").files[0]||$("vid").files[0]||null,say=m=>$("postmsg").textContent=m;
   if(!text&&!media)return say("Write something or choose a photo or video.");
   if(media&&!/^(image|video)\//.test(media.type))return say("Choose a photo or video.");
   if(media&&media.size>30e6)return say("That file is over 30 MB. Choose a smaller one.");
-  const p={id:"p"+Date.now(),by:"You",text,media:social.lowData?await shrink(media):media};posts.push(p);e.target.reset();
+  let file=null;
+  if(media){try{file=new Blob([await media.arrayBuffer()],{type:media.type})}catch(err){return say("Your phone couldn't open that file. Save it to your phone first, then choose it again.")}}
+  const p={id:"p"+Date.now(),by:"You",text,media:social.lowData?await shrink(file):file};posts.push(p);e.target.reset();
   const temp=()=>say("Posted, but it may disappear when you close the app.");
   try{const tx=db.transaction("posts","readwrite");tx.objectStore("posts").put(p);tx.oncomplete=()=>say("Posted. It stays on this phone.");tx.onerror=tx.onabort=temp}catch(err){temp()}
   drawFeed()};
