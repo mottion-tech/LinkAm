@@ -1,0 +1,503 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Linkam</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%221024%22%20height%3D%221024%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2306213a%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%2240%22%3E%0A%3Cpath%20stroke%3D%22%232dd4bf%22%20d%3D%22M96%20256C136%20160%20216%20160%20256%20256S376%20352%20416%20256%22/%3E%0A%3Cpath%20stroke%3D%22%236fd3ff%22%20d%3D%22M96%20256C136%20352%20216%20352%20256%20256S376%20160%20416%20256%22/%3E%0A%3C/g%3E%0A%3Ccircle%20cx%3D%2296%22%20cy%3D%22256%22%20r%3D%2234%22%20fill%3D%22%23e6f6ff%22/%3E%3Ccircle%20cx%3D%22416%22%20cy%3D%22256%22%20r%3D%2234%22%20fill%3D%22%23e6f6ff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* one column, job pictures first, trust chain on every person */
+:root{--bg:#f2f6f4;--card:#fff;--fg:#10261f;--mute:#546b63;--line:#d3e0da;--accent:#08735a;--on:#fff;--link:#e4a11b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1714;--card:#15221e;--fg:#e8f3ee;--mute:#9db3aa;--line:#2a3d36;--accent:#3ec49e;--on:#06140f;--link:#f0b43d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1714;--card:#15221e;--fg:#e8f3ee;--mute:#9db3aa;--line:#2a3d36;--accent:#3ec49e;--on:#06140f;--link:#f0b43d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Inter,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;margin:0}
+textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+h1{font-size:34px;color:var(--accent)} h2{font-size:18px}
+p{margin:4px 0}.mute{color:var(--mute);font-size:13px}
+.jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+button{cursor:pointer}
+.signup{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:10px;background:var(--accent);color:var(--on);font-weight:600;text-decoration:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.job{display:flex;flex-direction:column;align-items:center;padding:8px 2px;font-size:11px;overflow-wrap:anywhere}
+.job span{font-size:28px}
+.job[aria-pressed="true"],.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+#list{display:grid;gap:10px;margin:14px 0}
+.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px}
+.node{border:2px solid var(--link);border-radius:99px;padding:2px 10px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+summary{cursor:pointer;font-weight:600}
+form{display:grid;gap:8px;margin-top:10px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}.tabs button{font-size:12px;padding:8px 2px}
+.tabs button[aria-selected="true"],button[aria-pressed="true"].act{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.acts button{font-size:13px;padding:8px 2px}
+.person img,.person video{width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#000}
+.msgs{display:grid;gap:6px;margin:12px 0}
+.msg{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.msg.me{justify-self:end;background:var(--accent);color:var(--on)}
+#post,#send,#need,#profile,#eventform{margin:0 0 12px}
+/* deep sea theme */
+:root,:root[data-theme],:root:not([data-theme="light"]){--bg:#020b16;--card:#0a2438;--fg:#e6f6ff;--mute:#9cc0d4;--line:#1d4a66;--accent:#2dd4bf;--on:#032523;--link:#6fd3ff;color-scheme:dark}
+html{background:#020b16}
+body{min-height:100vh;color:var(--fg);background:radial-gradient(ellipse at 50% -10%,rgba(111,211,255,.28),transparent 55%),linear-gradient(180deg,#0a3552 0,#06213a 420px,#020b16 1100px) #020b16;background-repeat:no-repeat}
+.person,details{background:rgba(10,36,56,.88);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+h1{text-shadow:0 0 18px rgba(45,212,191,.45)}
+</style>
+<main>
+<h1><svg viewBox="0 0 512 512" width="44" height="44" aria-hidden="true" style="vertical-align:-9px"><rect width="512" height="512" rx="112" fill="#06213a"/>
+<g fill="none" stroke-linecap="round" stroke-width="40">
+<path stroke="#2dd4bf" d="M96 256C136 160 216 160 256 256S376 352 416 256"/>
+<path stroke="#6fd3ff" d="M96 256C136 352 216 352 256 256S376 160 416 256"/>
+</g>
+<circle cx="96" cy="256" r="34" fill="#e6f6ff"/><circle cx="416" cy="256" r="34" fill="#e6f6ff"/></svg> Linkam</h1>
+<p>Find people your people trust.</p>
+<p class="mute">Test version. The people here are invented examples, and what you add stays on this phone.</p>
+<p><a class="signup" href="https://docs.google.com/forms/d/e/1FAIpQLSds30vWl313E0xxE2jcUlyjFgUDSovZAFTSZizsAfAATAZzAw/viewform" target="_blank" rel="noopener">📝 Sign up to join Linkam</a></p>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="updates">🏠 Home</button><button role="tab" data-tab="people">👥 People</button><button role="tab" data-tab="moments">📸 Moments</button><button role="tab" data-tab="chats">💬 Chats</button><button role="tab" data-tab="account">👤 Me</button></nav>
+<section id="people">
+<p><label for="me">My profession</label></p>
+<div class="row"><select id="me"></select></div>
+<p class="mute">Looking for someone else? Tap an occupation.</p>
+<div class="row"><input type="search" id="q" placeholder="🔍 Search occupation, name or area" aria-label="Search occupation, name or area"></div>
+<div class="jobs" id="jobs"></div>
+<div class="row"><button type="button" id="all" aria-expanded="false">Show all occupations</button></div>
+<form id="newjob"><p><label for="nj">Can't find your occupation?</label></p><div class="row"><input id="nj" required maxlength="30" placeholder="Type it here"><button>Add occupation</button></div><p id="njmsg" class="mute" role="status"></p></form>
+<p id="where" class="mute" role="status">Choose your profession to see your network near you.</p>
+<div class="row"><select id="area" aria-label="Your area" hidden></select></div>
+<div id="list" aria-live="polite"></div>
+<details><summary>➕ Add a person</summary>
+<form id="add">
+<input id="n" placeholder="Name" required maxlength="30" aria-label="Name">
+<select id="j" aria-label="Occupation"></select>
+<select id="a" required aria-label="Area"></select>
+<button class="main">Add</button>
+<p class="mute">Only add people who agree to be listed.</p>
+</form></details>
+</section>
+<section id="moments" hidden>
+<form id="post">
+<textarea id="cap" rows="2" maxlength="280" placeholder="Share a moment…" aria-label="Caption"></textarea>
+<input id="file" type="file" accept="image/*,video/*" aria-label="Photo or video">
+<button class="main">Post</button>
+<p id="postmsg" class="mute" role="status">Test version: your posts stay on this phone.</p>
+</form>
+<div class="row"><button type="button" class="act" id="savedonly" aria-pressed="false">🔖 Saved only</button></div>
+<div id="feed" class="msgs"></div>
+</section>
+<section id="updates" hidden>
+<details id="notebox"><summary id="notecount">🔔 Notifications</summary><div id="notes" class="msgs"></div></details>
+<div id="near" role="status"></div>
+<div class="row"><button type="button" class="main" id="showwork">📸 Post your work</button></div>
+<details><summary>🛠️ Need work done? Post a request</summary>
+<form id="need">
+<select id="needjob" aria-label="Who do you need?" required></select>
+<textarea id="needtext" rows="2" maxlength="300" required placeholder="What work do you need? Add area and date" aria-label="Work needed"></textarea>
+<button class="main">Post work request</button>
+<p class="mute">Requests stay until you delete them. In this test version they are saved only on this phone.</p>
+</form></details>
+<details><summary>🎉 Events, hangouts and study groups</summary>
+<p class="mute">18 and over only. Meet in a library, on campus or another public place, or online.</p>
+<form id="eventform">
+<select id="ekind" aria-label="Type"><option>Event</option><option>Audition</option><option>Dinner</option><option>Hangout</option><option>Study group</option></select>
+<input id="etitle" maxlength="80" required placeholder="Title or subject, e.g. Accounting revision" aria-label="Title or subject">
+<input id="edate" type="date" required aria-label="Event date">
+<input id="earea" maxlength="40" required placeholder="Area or venue" aria-label="Area or venue">
+<button class="main">Post event</button>
+</form><div id="events" class="msgs"></div></details>
+<div id="updatelist" class="msgs"></div>
+</section>
+<section id="account" hidden>
+<h2>📅 My bookings</h2>
+<div id="bookings" class="msgs"></div>
+<form id="profile">
+<input id="pname" maxlength="30" placeholder="Your name" aria-label="Your name">
+<textarea id="pskills" rows="2" maxlength="200" placeholder="Skills and what you do" aria-label="Skills"></textarea>
+<input id="pprice" maxlength="40" placeholder="Price range, e.g. from ₦20,000" aria-label="Price range">
+<select id="pfree" aria-label="Availability"><option>Available for work</option><option>Busy for now</option></select>
+<button class="main">Save profile</button>
+<p id="pmsg" class="mute" role="status">Your profession is chosen on the People tab.</p>
+</form>
+<p><label><input type="checkbox" id="shownear"> Show me contacts close by</label></p>
+<p><label><input type="checkbox" id="lowdata"> Low-data mode (smaller photos, videos load only when played)</label></p>
+<div class="row"><button type="button" id="wipe">🗑️ Delete my data from this phone</button></div>
+</section>
+<section id="chats" hidden><div id="chat"></div></section>
+<p class="mute" style="text-align:center;margin-top:24px">© 2027 Linkam. All rights reserved.</p>
+</main>
+<script>
+const JOBS={Plumber:"🔧",Electrician:"💡",Tailor:"🧵",Mechanic:"🚗",Musician:"🎤",Barber:"💈",Cook:"🍲",Teacher:"📚",Producer:"🎛️","Forex Trading":"📈","Software Developer":"💻","Student":"🎓","Designer":"🎨","Photographer":"📷","Videographer":"🎥","DJ":"🎧","Dancer":"💃🏾","Actor":"🎭","Writer":"✍🏾","Marketer":"📣","Trader":"🛒","Business Owner":"🏪","Accountant":"🧮","Lawyer":"⚖️","Nurse":"🩺","Doctor":"👩🏾‍⚕️","Pharmacist":"💊","Engineer":"🛠️","Architect":"📐","Carpenter":"🪚","Painter":"🖌️","Welder":"🔥","Bricklayer":"🧱","Driver":"🚕","Dispatch Rider":"🏍️","Hairstylist":"💇🏾","Makeup Artist":"💄","Caterer":"🍽️","Baker":"🍞","Farmer":"🌾","Cleaner":"🧹","Security Guard":"🛡️","Fitness Trainer":"🏋🏾","Event Planner":"🎉"};
+// Approximate centre of each area [latitude, longitude]
+const AREAS={Ajah:[6.467,3.566],Festac:[6.467,3.283],Gbagada:[6.553,3.391],Ikeja:[6.601,3.351],Ikorodu:[6.619,3.51],Lekki:[6.448,3.472],Maryland:[6.571,3.367],Surulere:[6.5,3.353],"Victoria Island":[6.428,3.422],Yaba:[6.516,3.375]};
+const seed={people:[
+["Ada","Teacher","Yaba"],["Tobi","Musician","Yaba"],["Kemi","Musician","Yaba"],["Chidi","Electrician","Yaba"],["Bola","Plumber","Surulere"],["Musa","Mechanic","Surulere"],["Ngozi","Tailor","Yaba"],["Femi","Barber","Ikeja"],["Zainab","Cook","Ikeja"],["Tayo","Producer","Yaba"],["Seyi","Producer","Surulere"],["Ife","Producer","Lekki"],["Dayo","Musician","Surulere"],["Amaka","Musician","Ikeja"]],
+vouch:[["You","Ada",.9],["You","Tobi",.9],["Ada","Chidi",.8],["Ada","Ngozi",.9],["Tobi","Kemi",.8],["Kemi","Bola",.7],["Chidi","Musa",.8],["Tobi","Chidi",.6],["Tobi","Tayo",.9],["Kemi","Seyi",.8]]};
+let showAll=false;
+let data=JSON.parse(JSON.stringify(seed)), job="", here=null, asked=false;
+try{const s=JSON.parse(localStorage.getItem("linkam"));if(s&&s.people&&s.vouch){
+  // add new example people to data saved by the earlier version
+  const fresh=seed.people.filter(p=>!s.people.some(q=>q[0].toLowerCase()===p[0].toLowerCase()));
+  s.vouch.push(...seed.vouch.filter(v=>fresh.some(p=>p[0]===v[1])));s.people.push(...fresh);data=s}}catch(e){}
+const save=()=>{try{localStorage.setItem("linkam",JSON.stringify(data))}catch(e){}};
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+
+// Strongest chain from You, up to 3 steps. Trust multiplies at each step.
+function chains(){
+  const best={};
+  (function walk(from,score,path){
+    for(const [a,b,w] of data.vouch){
+      if(a!==from||path.includes(b))continue;
+      const s=score*w,p=[...path,b];
+      if(!best[b]||s>best[b].score)best[b]={score:s,path:p};
+      if(p.length<4)walk(b,s,p);
+    }
+  })("You",1,["You"]);
+  return best;
+}
+// Invented phone contacts: who has whom saved. The real app needs each person's permission.
+const CONTACTS={You:["Ada","Tobi"],Tobi:["Dayo","Kemi"],Ada:["Ngozi","Femi"]};
+const mutual=name=>CONTACTS.You.includes(name)?null:CONTACTS.You.find(f=>(CONTACTS[f]||[]).includes(name));
+async function ask(friend,name,button){
+  const text="Hi "+friend+", I found "+name+" on Linkam and I see you're connected. Could you introduce us?";
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);button.textContent="Message copied"}}
+  catch(e){if(e.name!=="AbortError")button.textContent="Couldn't share. Message "+friend+" directly."}
+}
+function say(text){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text))}catch(e){}}
+
+// Distance in km between two [lat, lon] points
+function km(a,b){const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371}
+function fallback(why){here=null;$("where").textContent=why+" Choose your area instead.";$("area").hidden=false;draw()}
+function locate(){
+  asked=true;
+  if(!navigator.geolocation)return fallback("Location isn't available.");
+  $("where").textContent="Finding your location…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    if($("area").value)return;
+    const me=[p.coords.latitude,p.coords.longitude];
+    if(Math.min(...Object.values(AREAS).map(a=>km(me,a)))>30)return fallback("You seem to be outside the test areas.");
+    here=me;$("area").hidden=true;$("where").textContent="📍 Showing people near you, by distance and trust.";draw();
+  },()=>fallback("We couldn't get your location."),{timeout:10000,maximumAge:300000});
+}
+
+// Contacts within 5 km, by area only. The real app should include only contacts who agree to share.
+function drawNear(){
+  if(social.hideNear){$("near").replaceChildren();return}
+  const box=el("div","person");
+  if(!here){box.append(el("h2","","📍 Contacts near you"),el("p","mute","Use your location to see which contacts are close by."));
+    const b=el("button","","Show contacts near me");b.type="button";
+    b.onclick=()=>{if(asked){tab("people");$("area").hidden=false;$("area").focus()}else locate()};box.append(b)}
+  else{
+    const close=data.people.filter(p=>CONTACTS.You.includes(p[0])&&AREAS[p[2]]&&km(here,AREAS[p[2]])<=5&&!social.blocked.includes(p[0]));
+    box.append(el("h2","",close.length?"📍 "+close.length+(close.length===1?" contact is":" contacts are")+" close by":"📍 No contacts close by"));
+    for(const p of close){const b=el("button","","💬 "+p[0]+" · "+p[1]+" · "+p[2]);b.type="button";b.onclick=()=>openChat(p[0]);box.append(b)}}
+  $("near").replaceChildren(box);
+}
+
+function draw(){
+  drawNear();
+  const q=$("q").value.trim().toLowerCase();
+  $("all").hidden=!!q;
+  $("jobs").replaceChildren(...Object.entries(JOBS).sort((x,y)=>x[0].localeCompare(y[0])).filter(([name],i)=>q?name.toLowerCase().includes(q):showAll||i<8||name===job).map(([name,icon])=>{
+    const b=el("button","job");b.append(el("span","",icon),name);
+    b.setAttribute("aria-pressed",job===name);
+    b.onclick=()=>{job=job===name?"":name;draw();say(job||"Everyone");if(!asked)locate()};
+    return b}));
+  const c=chains();
+  const dist=p=>here&&AREAS[p[2]]?km(here,AREAS[p[2]]):null;
+  // 60% trust, 40% closeness (closeness fades to zero at 20 km)
+  const rank=p=>{const d=dist(p);return .6*(c[p[0]]?.score||0)+(d===null?0:.4*Math.max(0,1-d/20))+(!c[p[0]]&&mutual(p[0])?.24:0)};
+  const mine=$("me").value;
+  // Your own profession shows only people within 10 km once your area is known
+  const found=data.people.filter(p=>q?p.join(" ").toLowerCase().includes(q):(!job||p[1]===job)&&(job!==mine||!here||dist(p)<=10)).sort((x,y)=>rank(y)-rank(x));
+  $("list").replaceChildren(...found.map(p=>{
+    const [name,j,a]=p,d=dist(p),away=d===null?"":d<1.5?" · within about 1 km":" · about "+Math.round(d)+" km away";
+    const card=el("div","person"),link=c[name];
+    card.append(el("h2","",(JOBS[j]||"👤")+" "+name),el("div","mute",j+" · "+a+away));
+    const pct=link?Math.round(link.score*100):0;
+    if(link){
+      const chain=el("div","chain");
+      link.path.forEach((n,i)=>{if(i)chain.append("→");chain.append(el("span","node",n))});
+      const bar=el("div","bar"),fill=el("i");fill.style.width=pct+"%";bar.append(fill);
+      card.append(chain,bar,el("div","mute","Trust score "+pct+" out of 100"));
+    }else if(mutual(name)){
+      const chain=el("div","chain");
+      ["You",mutual(name),name].forEach((n,i)=>{if(i)chain.append("→");chain.append(el("span","node",n))});
+      card.append(chain,el("div","mute","Connected through your contacts. Not vouched for yet."));
+    }else card.append(el("div","mute",j===$("me").value?"Same profession as you. Not vouched for yet.":"New: nobody in your circle has vouched yet"));
+    const row=el("div","row"),hear=el("button","","🔊 Hear");
+    hear.onclick=()=>say(name+", "+j+" in "+a+away.replace(" · ",", ")+". "+(link?"Trust score "+pct+". Path: "+link.path.join(", then "):(mutual(name)?"You are connected through "+mutual(name)+".":"No one has vouched yet.")));
+    row.append(hear);
+    const mine=data.vouch.some(v=>v[0]==="You"&&v[1]===name);
+    const v=el("button",mine?"":"main",mine?"Remove my vouch":"👍🏾 I vouch");
+    v.onclick=()=>{data.vouch=mine?data.vouch.filter(x=>!(x[0]==="You"&&x[1]===name)):[...data.vouch,["You",name,.9]];save();draw()};
+    row.append(v);
+    const friend=mutual(name);
+    if(friend){const b=el("button","","🤝 Ask "+friend+" to introduce me");b.onclick=()=>ask(friend,name,b);row.append(b)}
+    if(!social.blocked.includes(name)){const t=el("button","main",social.threads[name]?"💬 Open chat":"✉️ Contact");t.onclick=()=>openChat(name);row.append(t)}
+    row.append(btn("↗️ Refer",()=>referPerson(card,p)),btn("⭐ Review",()=>reviewForm(card,name)),btn("📅 Book",()=>bookForm(card,name)));
+    // Invitations only between contacts or people who accepted your request
+    if(!social.blocked.includes(name)&&(CONTACTS.You.includes(name)||social.threads[name]?.ok))row.append(btn("🍽️ Invite",()=>inviteForm(card,name)));
+    const rv=social.reviews&&Object.hasOwn(social.reviews,name)?social.reviews[name]:null;
+    if(rv)card.append(el("div","","⭐".repeat(rv.stars)+" Your review: "+rv.text));
+    card.append(row);return card}));
+  if(!found.length)$("list").append(el("p","","No one yet. Try another search or occupation, or add a person."));
+}
+// Occupations people added themselves
+for(const j of data.jobs||[])JOBS[j]="👤";
+for(const j in JOBS)$("j").add(new Option(j,j));
+function sortJobs(id){const s=$(id),v=s.value;const o=[...s.options].filter(x=>x.value).sort((a,b)=>a.value.localeCompare(b.value));s.append(...o);s.value=v}
+sortJobs("j");
+$("q").oninput=draw;
+$("newjob").onsubmit=e=>{e.preventDefault();
+  let n=$("nj").value.trim().replace(/\s+/g," ");if(!n)return;
+  const old=Object.keys(JOBS).find(j=>j.toLowerCase()===n.toLowerCase());
+  if(old)n=old;else{n=n[0].toUpperCase()+n.slice(1);JOBS[n]="👤";data.jobs=[...(data.jobs||[]),n];save();$("j").add(new Option(n,n));$("me").add(new Option(n,n));sortJobs("j");sortJobs("me")}
+  job=n;$("q").value="";e.target.reset();$("njmsg").textContent=old?n+" is already listed, so I selected it.":n+" added.";draw();if(!asked)locate()};
+for(const a in AREAS)$("a").add(new Option(a,a));
+$("a").value="Yaba";
+$("area").add(new Option("Your area…",""));
+for(const a in AREAS)$("area").add(new Option(a,a));
+$("all").onclick=()=>{showAll=!showAll;$("all").textContent=showAll?"Show fewer":"Show all occupations";$("all").setAttribute("aria-expanded",showAll);draw()};
+$("me").add(new Option("Choose…",""));
+for(const j in JOBS)$("me").add(new Option(j,j));
+sortJobs("me");
+try{const m=localStorage.getItem("linkam-me");if(Object.hasOwn(JOBS,m))$("me").value=job=m}catch(e){}
+$("me").onchange=()=>{job=$("me").value;try{localStorage.setItem("linkam-me",job)}catch(e){}draw();if(job&&!asked)locate()};
+$("area").onchange=()=>{here=AREAS[$("area").value]||null;$("where").textContent=here?"📍 Showing people near "+$("area").value+", by distance and trust.":"Choose your area to see who is near.";draw()};
+$("add").onsubmit=e=>{e.preventDefault();
+  const n=$("n").value.trim(),a=$("a").value;if(!n||!a)return;
+  if(n==="You"||data.people.some(p=>p[0].toLowerCase()===n.toLowerCase())){$("n").value="";$("n").placeholder="That name is taken";return}
+  data.people.push([n,$("j").value,a]);save();e.target.reset();$("a").value="Yaba";job="";draw()};
+// ---- Contact, chat and Moments (prototype: nothing leaves this phone) ----
+let social={threads:{},blocked:[],flags:{},reposts:[]};
+try{const s=JSON.parse(localStorage.getItem("linkam-social"));if(s&&s.threads)social=s}catch(e){}
+const keep=()=>{try{localStorage.setItem("linkam-social",JSON.stringify(social))}catch(e){}};
+let open="";
+const btn=(text,fn,cls)=>{const b=el("button",cls||"",text);b.type="button";b.onclick=fn;return b};
+function tab(id){for(const t of ["updates","people","moments","chats","account"])$(t).hidden=t!==id;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id));
+  if(id==="chats")drawChat();if(id==="moments")drawFeed();if(id==="updates"){drawUpdates();drawNotes();drawEvents()}if(id==="account")drawBookings()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{open="";tab(b.dataset.tab)});
+function openChat(name){open=name;tab("chats");window.scrollTo(0,0)}
+
+function drawChat(){
+  const box=$("chat");box.replaceChildren();
+  if(!open){
+    const names=Object.keys(social.threads);
+    if(!names.length)box.append(el("p","","No chats yet. Tap Contact on a person to send a request."));
+    for(const n of names){const t=social.threads[n],last=t.msgs[t.msgs.length-1];
+      box.append(el("p"));box.lastChild.append(btn(n+(t.ok?"":" (request sent)")+": "+last.text.slice(0,40),()=>openChat(n)))}
+    for(const n of social.blocked)box.append(btn("Unblock "+n,()=>{social.blocked=social.blocked.filter(x=>x!==n);keep();draw();drawChat()}));
+    return}
+  const name=open,t=Object.hasOwn(social.threads,name)?social.threads[name]:null;
+  box.append(btn("← All chats",()=>{open="";drawChat()}),el("h2","",name));
+  const msgs=el("div","msgs");for(const m of t?t.msgs:[])msgs.append(el("div","msg"+(m.me?" me":""),m.text));box.append(msgs);
+  if(t&&!t.ok){box.append(el("p","mute","Waiting for "+name+" to accept. You can chat after that."),
+    btn("Demo: pretend "+name+" accepts",()=>{t.ok=true;t.msgs.push({me:false,text:"Hi, I've accepted your request. (Demo reply)"});notify(name+" accepted your request. (Demo)");keep();drawChat()}))}
+  else{
+    const form=el("form"),input=el("input");form.id="send";input.required=true;input.maxLength=500;
+    input.placeholder=t?"Type a message":"Introduce yourself and say what you need";input.setAttribute("aria-label","Message");
+    form.append(input,el("button","main",t?"Send":"Send request"));
+    form.onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;
+      const th=t||(social.threads[name]={ok:false,msgs:[]});th.msgs.push({me:true,text});keep();draw();drawChat()};
+    box.append(form)}
+  const row=el("div","row");
+  const rb=btn("🚩 Report",()=>{rb.textContent="Marked (demo: nothing is sent)"});
+  row.append(rb,btn("⛔ Block",()=>{social.blocked.push(name);delete social.threads[name];open="";keep();draw();drawChat()}));
+  box.append(row);
+}
+
+// Referrals: recommend a person to someone, inside Linkam or by sharing
+function picker(card,label,options,send,share){
+  const old=card.querySelector(".refer");if(old){old.remove();return}
+  const box=el("div","row refer"),sel=el("select");sel.setAttribute("aria-label",label);
+  sel.add(new Option(label,""));for(const [text,value] of options)sel.add(new Option(text,value));
+  box.append(sel,btn("Send referral",()=>{if(sel.value)send(sel.value)},"main"));
+  if(share){const b=btn("Share outside Linkam",async()=>{const text=share();
+    try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);b.textContent="Copied"}}
+    catch(e){if(e.name!=="AbortError")b.textContent="Couldn't share"}});box.append(b)}
+  card.append(box);
+}
+function sendReferral(to,name){
+  const p=data.people.find(q=>q[0]===name);if(!p)return;
+  const t=Object.hasOwn(social.threads,to)?social.threads[to]:(social.threads[to]={ok:false,msgs:[]});
+  t.msgs.push({me:true,text:"I'm referring "+p[0]+" ("+p[1]+", "+p[2]+") to you."});keep();draw();openChat(to);
+}
+function referPerson(card,[name,job,area]){
+  const to=[...new Set([...CONTACTS.You,...sample.map(r=>r.by),...Object.keys(social.threads)])].filter(n=>n!==name&&!social.blocked.includes(n)).sort();
+  picker(card,"Refer "+name+" to…",to.map(n=>[n,n]),n=>sendReferral(n,name),()=>"I recommend "+name+" ("+job+", "+area+"). I found them on Linkam.");
+}
+function referFor(card,x){
+  const who=data.people.filter(p=>p[0]!==x.by&&!social.blocked.includes(p[0]))
+    .sort((a,b)=>(b[1]===x.job)-(a[1]===x.job)||a[0].localeCompare(b[0]));
+  picker(card,"Who do you recommend?",who.map(p=>[p[0]+" · "+p[1],p[0]]),n=>sendReferral(x.by,n));
+}
+
+// Work requests and updates, newest first. Nothing expires.
+const sample=[{id:"r1",by:"Ada",job:"Tailor",text:"I need a tailor in Yaba for school uniforms. (Invented example)"},{id:"r2",by:"Femi",job:"Photographer",text:"Photographer needed in Ikeja for a shop opening. (Invented example)"}];
+function drawUpdates(){
+  const sel=$("needjob"),v=sel.value;
+  sel.replaceChildren(new Option("Who do you need?",""),...Object.keys(JOBS).sort((a,b)=>a.localeCompare(b)).map(j=>new Option(j,j)));sel.value=v;
+  const mine=(social.requests||[]).slice().reverse();
+  const items=[...mine,...posts.slice().sort((a,b)=>b.id.localeCompare(a.id)),...sample,...examples]
+    .sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0)).filter(x=>!social.blocked.includes(x.by));
+  $("updatelist").replaceChildren(...items.map(x=>{
+    if(!x.job)return postCard({p:x});
+    const card=el("article","person"),time=+x.id.slice(1);
+    card.append(el("div","mute","🛠️ Needs: "+x.job+(x.filled?" · ✅ Filled":"")+(time>1e12?" · "+new Date(time).toLocaleString():"")),el("h2","",x.by));
+    if(x.text)card.append(el("p","",x.text));
+    const row=el("div","row");
+    if(x.by==="You")row.append(btn(x.filled?"Reopen":"✅ Mark as filled",()=>{x.filled=!x.filled;keep();drawUpdates()}),
+      btn("🗑️ Delete",()=>{social.requests=social.requests.filter(r=>r!==x);keep();drawUpdates()}));
+    else row.append(btn("✉️ Reply",()=>openChat(x.by),"main"),btn("↗️ Refer someone",()=>referFor(card,x)));
+    card.append(row);return card}));
+}
+$("showwork").onclick=()=>{tab("moments");$("cap").focus()};
+$("need").onsubmit=e=>{e.preventDefault();
+  const job=$("needjob").value,text=$("needtext").value.trim();if(!job||!text)return;
+  (social.requests||(social.requests=[])).push({id:"r"+Date.now(),by:"You",job,text});keep();
+  try{navigator.storage.persist()}catch(err){}
+  e.target.reset();drawUpdates()};
+
+// Posts are kept in the phone's database so photos and videos survive a reload
+let posts=[],db=null,savedOnly=false,urls=[];
+const examples=[{id:"x1",by:"Tobi",text:"Studio session today. Who needs a vocalist? (Invented example)"},{id:"x2",by:"Ngozi",text:"Just finished an Ankara two-piece. (Invented example)"}];
+try{const r=indexedDB.open("linkam",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("posts",{keyPath:"id"});
+  r.onsuccess=()=>{db=r.result;const g=db.transaction("posts").objectStore("posts").getAll();
+    g.onsuccess=()=>{posts=[...g.result,...posts.filter(p=>!g.result.some(q=>q.id===p.id))];drawFeed();drawUpdates()}}}catch(e){}
+function flag(id,k){const f=social.flags[id]||(social.flags[id]={});f[k]=!f[k];keep();refresh()}
+function postCard({p,re}){
+    const card=el("article","person"),f=social.flags[p.id]||{};
+    if(re)card.append(el("div","mute","🔁 You reposted"));
+    card.append(el("h2","",p.by));if(p.text)card.append(el("p","",p.text));
+    if(p.media){const video=p.media.type.startsWith("video/"),m=el(video?"video":"img"),u=URL.createObjectURL(p.media);urls.push(u);m.src=u;
+      if(video){m.controls=true;m.playsInline=true;if(social.lowData)m.preload="none"}else m.alt=p.text||"Photo posted by "+p.by;card.append(m)}
+    const acts=el("div","acts");
+    const act=(label,on,fn)=>{const b=btn(label,fn,"act");b.setAttribute("aria-pressed",!!on);acts.append(b)};
+    act("❤️ Love"+(f.love?" 1":""),f.love,()=>flag(p.id,"love"));
+    act("👍🏾 Like"+(f.like?" 1":""),f.like,()=>flag(p.id,"like"));
+    const done=social.reposts.includes(p.id);
+    act("🔁 Repost",done,()=>{social.reposts=done?social.reposts.filter(x=>x!==p.id):[p.id,...social.reposts];keep();refresh()});
+    act("🔖 Save",f.save,()=>flag(p.id,"save"));
+    if(p.by!=="You")act("🔗 Link",social.threads[p.by],()=>openChat(p.by));
+    if(p.by==="You")act("🗑️ Delete",false,()=>{posts=posts.filter(x=>x.id!==p.id);social.reposts=social.reposts.filter(x=>x!==p.id);delete social.flags[p.id];keep();
+      try{db.transaction("posts","readwrite").objectStore("posts").delete(p.id)}catch(e){}refresh()});
+    card.append(acts);return card;
+}
+function refresh(){drawFeed();drawUpdates()}
+function drawFeed(){
+  urls.forEach(URL.revokeObjectURL);urls=[];
+  const all=[...posts].sort((a,b)=>b.id.localeCompare(a.id)).concat(examples);
+  const items=[...social.reposts.map(id=>({p:all.find(p=>p.id===id),re:true})),...all.map(p=>({p}))]
+    .filter(({p})=>p&&!social.blocked.includes(p.by)&&(!savedOnly||social.flags[p.id]?.save));
+  $("feed").replaceChildren(...items.map(postCard));
+  if(!items.length)$("feed").append(el("p","","Nothing saved yet."));
+}
+$("savedonly").onclick=()=>{savedOnly=!savedOnly;$("savedonly").setAttribute("aria-pressed",savedOnly);drawFeed()};
+$("post").onsubmit=async e=>{e.preventDefault();
+  const text=$("cap").value.trim(),media=$("file").files[0]||null,say=m=>$("postmsg").textContent=m;
+  if(!text&&!media)return say("Write something or choose a photo or video.");
+  if(media&&!/^(image|video)\//.test(media.type))return say("Choose a photo or video.");
+  if(media&&media.size>30e6)return say("That file is over 30 MB. Choose a smaller one.");
+  const p={id:"p"+Date.now(),by:"You",text,media:social.lowData?await shrink(media):media};posts.push(p);e.target.reset();
+  const temp=()=>say("Posted, but it may disappear when you close the app.");
+  try{const tx=db.transaction("posts","readwrite");tx.objectStore("posts").put(p);tx.oncomplete=()=>say("Posted. It stays on this phone.");tx.onerror=tx.onabort=temp}catch(err){temp()}
+  drawFeed()};
+
+// Reviews, profile and settings
+function reviewForm(card,name){
+  const old=card.querySelector(".review");if(old){old.remove();return}
+  const form=el("form","review"),stars=el("select"),text=el("input"),tick=el("input"),label=el("label");
+  stars.required=true;stars.setAttribute("aria-label","Stars");stars.add(new Option("Stars…",""));for(let i=5;i>0;i--)stars.add(new Option("⭐".repeat(i),i));
+  text.required=true;text.maxLength=200;text.placeholder="How was the work?";text.setAttribute("aria-label","Review");
+  tick.type="checkbox";tick.required=true;label.append(tick," I have worked with this person");
+  form.append(stars,text,label,el("button","main","Save review"));
+  form.onsubmit=e=>{e.preventDefault();if(!text.value.trim())return;
+    (social.reviews||(social.reviews={}))[name]={stars:+stars.value,text:text.value.trim()};keep();draw();form.replaceWith(el("p","review","Review saved."))};
+  card.append(form);
+}
+async function shrink(file){
+  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))return file;
+  try{const img=await createImageBitmap(file),k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const out=await new Promise(done=>c.toBlob(done,"image/jpeg",.75));return out&&out.size<file.size?out:file}catch(e){return file}
+}
+const me=social.profile||{};
+$("pname").value=me.name||"";$("pskills").value=me.skills||"";$("pprice").value=me.price||"";if(me.free)$("pfree").value=me.free;
+$("profile").onsubmit=e=>{e.preventDefault();social.profile={name:$("pname").value.trim(),skills:$("pskills").value.trim(),price:$("pprice").value.trim(),free:$("pfree").value};keep();$("pmsg").textContent="Saved on this phone."};
+$("shownear").checked=!social.hideNear;$("shownear").onchange=()=>{social.hideNear=!$("shownear").checked;keep();drawNear()};
+$("lowdata").checked=!!social.lowData;$("lowdata").onchange=()=>{social.lowData=$("lowdata").checked;keep();refresh()};
+let sure=false;
+$("wipe").onclick=()=>{
+  if(!sure){sure=true;$("wipe").textContent="Tap again to delete everything";return}
+  try{for(const k of ["linkam","linkam-me","linkam-social"])localStorage.removeItem(k)}catch(e){}
+  try{if(db)db.close();const r=indexedDB.deleteDatabase("linkam");r.onsuccess=r.onerror=()=>location.reload()}catch(e){location.reload()}};
+
+// Notifications (in the app only), bookings and events
+function notify(text){(social.notes||(social.notes=[])).unshift({text,time:Date.now(),seen:false});social.notes.length=Math.min(social.notes.length,30);keep();drawNotes()}
+function drawNotes(){
+  const list=social.notes||[],n=list.filter(x=>!x.seen).length;
+  $("notecount").textContent="🔔 Notifications"+(n?" ("+n+" new)":"");
+  $("notes").replaceChildren(...list.map(x=>el("div","msg",x.text+" · "+new Date(x.time).toLocaleString())));
+  if(!list.length)$("notes").append(el("p","mute","Nothing new."));
+}
+$("notebox").ontoggle=()=>{if($("notebox").open){for(const x of social.notes||[])x.seen=true;keep();$("notecount").textContent="🔔 Notifications"}};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function bookForm(card,name){
+  const old=card.querySelector(".book");if(old){old.remove();return}
+  const form=el("form","book"),date=el("input"),price=el("input"),job=el("input");
+  date.type="date";date.required=true;date.min=today();date.setAttribute("aria-label","Date");
+  price.type="number";price.min=0;price.required=true;price.placeholder="Price offer in ₦";price.setAttribute("aria-label","Price offer in naira");
+  job.required=true;job.maxLength=150;job.placeholder="What is the job?";job.setAttribute("aria-label","Job");
+  form.append(job,date,price,el("button","main","Send booking request"));
+  form.onsubmit=e=>{e.preventDefault();if(!job.value.trim())return;
+    (social.bookings||(social.bookings=[])).unshift({name,job:job.value.trim(),date:date.value,price:+price.value,status:"Requested"});
+    notify("Booking request to "+name+" for "+date.value+".");form.replaceWith(el("p","book","Request saved. See it under Me."))};
+  card.append(form);
+}
+function inviteForm(card,name){
+  const old=card.querySelector(".invite");if(old){old.remove();return}
+  const form=el("form","invite"),kind=el("select"),when=el("input"),place=el("input");
+  kind.setAttribute("aria-label","Invitation type");for(const k of ["Dinner","Hangout","Study together"])kind.add(new Option(k,k));
+  when.type="datetime-local";when.required=true;when.min=today()+"T00:00";when.setAttribute("aria-label","Date and time");
+  place.required=true;place.maxLength=80;place.placeholder="Public place";place.setAttribute("aria-label","Place");
+  form.append(kind,when,place,el("button","main","Send invite"),el("p","mute","Meet in a public place and tell someone you trust."));
+  form.onsubmit=e=>{e.preventDefault();if(!place.value.trim())return;
+    const t=Object.hasOwn(social.threads,name)?social.threads[name]:(social.threads[name]={ok:false,msgs:[]});
+    t.msgs.push({me:true,text:kind.value+" invite: "+when.value.replace("T"," at ")+", "+place.value.trim()+". Will you join?"});
+    notify(kind.value+" invite to "+name+".");keep();draw();openChat(name)};
+  card.append(form);
+}
+function drawBookings(){
+  const list=social.bookings||[];
+  $("bookings").replaceChildren(...list.map(k=>{
+    const card=el("div","person");card.append(el("h2","",k.name),el("p","",k.job),el("div","mute",k.date+" · ₦"+k.price.toLocaleString()+" · "+k.status));
+    const row=el("div","row"),set=status=>{k.status=status;notify("Booking with "+k.name+": "+status+".");drawBookings()};
+    if(k.status==="Requested")row.append(btn("Demo: they accept",()=>set("Confirmed")),btn("Cancel",()=>set("Cancelled")));
+    if(k.status==="Confirmed")row.append(btn("✅ Job done",()=>set("Completed"),"main"),btn("Cancel",()=>set("Cancelled")));
+    if(k.status==="Completed")row.append(btn("⭐ Review",()=>reviewForm(card,k.name),"main"));
+    card.append(row);return card}));
+  if(!list.length)$("bookings").append(el("p","mute","No bookings yet. Tap Book on a person."));
+}
+function drawEvents(){
+  const list=(social.events||[]).filter(v=>v.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
+  $("events").replaceChildren(...list.map(v=>{
+    const card=el("div","person");card.append(el("h2","",v.title),el("div","mute",(v.kind||"Event")+" · "+v.date+" · "+v.area));
+    const row=el("div","row"),i=btn(v.going?"✅ Interested":"Interested",()=>{v.going=!v.going;keep();drawEvents()},v.going?"main":"");
+    row.append(i,btn("🗑️ Delete",()=>{social.events=social.events.filter(x=>x!==v);keep();drawEvents()}));card.append(row);return card}));
+  if(!list.length)$("events").append(el("p","mute","No upcoming events yet."));
+}
+$("eventform").onsubmit=e=>{e.preventDefault();
+  const title=$("etitle").value.trim(),area=$("earea").value.trim(),date=$("edate").value;if(!title||!area||!date)return;
+  (social.events||(social.events=[])).push({title,area,date,kind:$("ekind").value});notify("Event posted: "+title+".");e.target.reset();drawEvents()};
+$("edate").min=today();
+
+draw();
+tab("updates");
+if(job)locate();
+</script>
+
+</body></html>
